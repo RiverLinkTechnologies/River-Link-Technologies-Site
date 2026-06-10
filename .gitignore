@@ -1,0 +1,24 @@
+# Ignore old stylesheets to keep portfolio clean
+public/styles-v*.css
+!public/styles-v20.css
+
+# System files & OS noise
+.DS_Store
+Thunbs.db
+*.log
+*.tmp
+
+# Databases (just in case they are ever placed here)
+*.db
+*.sqlite
+
+# Cache files
+__pycache__/
+*.pyc
+
+# Environment variables & secrets
+.env
+*.pem
+*.key
+credentials.json
+secrets.json

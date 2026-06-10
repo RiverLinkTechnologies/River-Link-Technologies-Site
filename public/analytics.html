@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RiverLink | Analytics Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: rgba(20, 20, 20, 0.7);
+            --accent-blue: #0161E3;
+            --text-white: #ffffff;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            overflow-x: hidden;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        h1 span {
+            color: var(--accent-blue);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dashboard */
+        #dashboard { display: none; }
+        
+        .visitor-item {
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .visitor-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .main-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ip { font-weight: 800; color: var(--accent-blue); font-size: 1.1rem; }
+        .ts { font-size: 0.75rem; opacity: 0.5; margin-bottom: 4px; }
+        .geo { font-size: 0.85rem; color: #ccc; }
+
+        .details-pane {
+            display: none;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .detail-row {
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 4px;
+        }
+
+        .detail-label {
+            color: var(--accent-blue);
+            font-weight: 600;
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #eee;
+            word-break: break-all;
+        }
+
+        .badge {
+            background: rgba(1, 97, 227, 0.15);
+            color: var(--accent-blue);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>River<span>Link</span> Analytics</h1>
+        </header>
+
+        <div id="login-screen" class="glass-card">
+            <input type="text" id="username" placeholder="Username" value="admin">
+            <input type="password" id="otp" placeholder="15-character OTP">
+            <button onclick="handleLogin()">Access Dashboard</button>
+            <p id="login-error" style="color: #ff4d4d; font-size: 0.8rem; text-align: center; display: none; margin-top: 15px;"></p>
+        </div>
+
+        <div id="dashboard">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="margin: 0; font-size: 0.8rem; color: #aaa;">Recent Touches</p>
+                        <div id="touch-count" style="font-size: 2rem; font-weight: 800;">0</div>
+                    </div>
+                    <button onclick="loadData()" style="width: auto; padding: 10px 20px; font-size: 0.8rem;">Refresh</button>
+                </div>
+            </div>
+
+            <div id="visitor-list" class="glass-card">
+                <div id="log-container">
+                    <!-- Logs will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const username = document.getElementById('username').value;
+            const otp = document.getElementById('otp').value;
+            const response = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, otp })
+            });
+
+            if (response.ok) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                loadData();
+            } else {
+                const errData = await response.json();
+                document.getElementById('login-error').innerText = errData.error || "Login Failed";
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        async function loadData() {
+            const response = await fetch('/api/admin/data');
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('touch-count').innerText = data.length;
+                const container = document.getElementById('log-container');
+                container.innerHTML = '';
+                
+                data.forEach(log => {
+                    const item = document.createElement('div');
+                    item.className = 'visitor-item';
+                    const date = new Date(log.timestamp).toLocaleString();
+                    const fp = log.raw_fingerprint || {};
+                    const isScan = log.hit_type.includes('Server');
+                    
+                    const badgeColor = isScan ? 'rgba(255, 77, 77, 0.15)' : 'rgba(1, 97, 227, 0.15)';
+                    const textColor = isScan ? '#ff4d4d' : 'var(--accent-blue)';
+
+                    let detailsHtml = '';
+                    
+                    if (isScan) {
+                        detailsHtml = `
+                            <div class="detail-row"><span class="detail-label">Attempted Action</span><div class="detail-value" style="color:#ff4d4d; font-family:monospace;">${log.method} ${log.uri}</div></div>
+                            <div class="detail-row"><span class="detail-label">Status Code returned</span><div class="detail-value">${log.status}</div></div>
+                            <div class="detail-row"><span class="detail-label">Network & Routing</span><div class="detail-value">${log.asn} | ${log.isp}</div></div>
+                            <div class="detail-row"><span class="detail-label">GPS Coordinates</span><div class="detail-value">${log.lat}, ${log.lon}</div></div>
+                            <div class="detail-row"><span class="detail-label">Raw User Agent</span><div class="detail-value">${log.user_agent}</div></div>
+                            <div class="detail-row"><span class="detail-label">Referrer</span><div class="detail-value">${log.referrer || 'Direct'}</div></div>
+                        `;
+                    } else {
+                        detailsHtml = `
+                            <div class="detail-row"><span class="detail-label">User Agent</span><div class="detail-value">${log.user_agent}</div></div>
+                            <div class="detail-row"><span class="detail-label">Network & Routing</span><div class="detail-value">${log.asn} | ${log.isp} | Speed: ${fp.connection || 'N/A'}</div></div>
+                            <div class="detail-row"><span class="detail-label">GPS Coordinates</span><div class="detail-value">${log.lat}, ${log.lon}</div></div>
+                            <div class="detail-row"><span class="detail-label">System Engines</span><div class="detail-value">Audio: ${fp.audio_hash || 'N/A'} | Font: ${fp.font_hash || 'N/A'} | Canvas: ${fp.canvas_hash || 'N/A'} | Math: ${fp.math_hash || 'N/A'}</div></div>
+                            <div class="detail-row"><span class="detail-label">Graphics (GPU)</span><div class="detail-value">${fp.gpu || 'N/A'}</div></div>
+                            <div class="detail-row"><span class="detail-label">Hardware Profile</span><div class="detail-value">${fp.platform || 'N/A'} | CPU: ${fp.cores || '?'} | RAM: ${fp.memory || '?'} | Touch: ${fp.touch_points || 0}</div></div>
+                            <div class="detail-row"><span class="detail-label">Browser Features</span><div class="detail-value">Storage: ${fp.storage || 'N/A'} | PDF: ${fp.pdf || 'N/A'} | Plugins: ${fp.plugins || 0} | DNT: ${fp.dnt || 'N/A'}</div></div>
+                            <div class="detail-row"><span class="detail-label">OS Preferences & Power</span><div class="detail-value">Theme: ${fp.theme || 'N/A'} | Lang: ${fp.language || 'N/A'} | TZ: ${fp.timezone || 'N/A'} | Battery: ${fp.battery || 'N/A'}</div></div>
+                            <div class="detail-row"><span class="detail-label">Display Specs</span><div class="detail-value">${fp.screen || 'N/A'} | ${fp.depth || '?'}bit color | DPR: ${fp.dpr || 1}</div></div>
+                            <div class="detail-row"><span class="detail-label">Referrer</span><div class="detail-value">${log.referrer || 'Direct'}</div></div>
+                        `;
+                    }
+                    
+                    item.innerHTML = `
+                        <div class="main-info">
+                            <div>
+                                <div class="ts">${date} | ${isScan ? 'Scanner/Bot' : 'Real Visitor'}</div>
+                                <div class="ip" style="color: ${textColor};">${log.ip}</div>
+                                <div class="geo">${log.city}, ${log.country}</div>
+                            </div>
+                            <span class="badge" style="background:${badgeColor}; color:${textColor};">${log.fingerprint_hash}</span>
+                        </div>
+                        <div class="details-pane">
+                            ${detailsHtml}
+                        </div>
+                    `;
+                    
+                    item.onclick = (e) => {
+                        const pane = item.querySelector('.details-pane');
+                        const isVisible = pane.style.display === 'block';
+                        pane.style.display = isVisible ? 'none' : 'block';
+                    };
+                    
+                    container.appendChild(item);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
