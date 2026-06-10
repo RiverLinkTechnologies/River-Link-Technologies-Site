@@ -34,19 +34,20 @@ This repository contains the complete frontend codebase, custom-crafted to deliv
 ---
 
 ## 🛡️ Administrative Infrastructure & Security Architecture
-*Note: In alignment with security best practices, our backend source code, SQLite logs, and OTP keys are completely isolated on our secure DigitalOcean private server environment and omitted from this public repository.*
+*Note: In alignment with security best practices, the live SQLite log databases, SSL keys, and active OTP dynamic credentials are kept isolated on our secure production environment. However, the fully sanitized production-grade Python backend source code and monitor scripts are included in this repository under the `/backend` directory to showcase our full-stack engineering expertise.*
 
-A major component of RiverLink's digital platform is its private administrative telemetry panel. This secure system was custom-engineered to measure visitor activity and protect infrastructure:
+A major component of RiverLink's digital platform is its private administrative telemetry panel. This secure system was custom-engineered to measure visitor activity, harden servers, and protect infrastructure:
 
 ### 1. Dual-Pronged Telemetry Tracking
 * **Server-Side Logs:** A custom Python daemon (`nginx_monitor.py`) tails server access logs in real time, detecting search crawlers, browser scrapers, and malicious scans trying to access hidden resources (e.g., `.env`), flagging anomalous behavior instantly.
 * **Client-Side Fingerprinting:** Collects unblockable hardware hashes—including WebGL GPU render engines, local system font bounding boxes, HTML5 Canvas render signatures, and AudioContext audio-stack buffers—to accurately identify repeat visitors without cookies.
 * **Geographic Resolution:** Fully integrated with MaxMind GeoLite2 City/ASN databases to resolve visitor ISP, ASN, and geographic lat/long coordinate locations securely.
 
-### 2. High-Security Single-Use OTP (One-Time Password)
+### 2. High-Security Single-Use OTP (One-Time Password) & Session Hardening
 * Access to the analytics dashboard `/analytics` is protected by a terminal-based OTP system.
 * Admins execute a private Python tool `otp` on the host command-line to write a randomly generated, cryptographically secure 15-character token to a system file with strict permissions (`0o600`).
-* The Flask server matches incoming login credentials against this file, and **immediately destroys the OTP** upon success, rendering reuse attacks impossible.
+* The Flask server matches incoming login credentials against this file, and **immediately destroys the OTP** upon success, rendering replay attacks impossible.
+* **Session Hardening:** After verification, instead of using a static cookie, the server generates a cryptographically secure 256-bit dynamic session token (`secrets.token_hex(32)`), stores it in-memory, and sets it on the client as a secure (`Secure`), scripting-locked (`HttpOnly`), and context-restricted (`SameSite=Strict`) cookie. Unauthenticated enumeration attempts are automatically throttled with artificial latency to block brute-force scanners.
 
 ---
 
