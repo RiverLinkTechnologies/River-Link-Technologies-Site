@@ -950,7 +950,7 @@ footer {
         text-decoration: none;
         font-size: 0.75rem;
         transition: var(--transition);
-        width: 33.33%;
+        width: 25%;
     }
 
     .nav-item.active, .nav-item:hover {
@@ -1019,4 +1019,209 @@ footer {
     background: rgba(100, 255, 218, 0.1);
     transform: translateY(-4px);
     box-shadow: 0 10px 20px rgba(100, 255, 218, 0.15);
+}
+
+/* Sub-page Specific Styles */
+.about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 4rem;
+    padding: 100px 0;
+}
+
+.about-main-text h2, .about-main-text h3 {
+    font-size: 2.2rem;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.about-main-text p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+}
+
+.core-services-list {
+    list-style: none;
+    margin: 1.5rem 0;
+}
+
+.core-services-list li {
+    padding-left: 2rem;
+    position: relative;
+    margin-bottom: 1.2rem;
+    font-size: 1.05rem;
+    color: var(--light);
+}
+
+.core-services-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.slogan-box {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(100, 255, 218, 0.1);
+    text-align: center;
+}
+
+.slogan-text {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.service-link {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+}
+
+.service-link:hover {
+    color: var(--accent);
+    transform: translateX(5px);
+}
+
+/* Service Detail Styles */
+.service-detail-section {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--dark) 0%, rgba(10, 25, 47, 0.5) 100%);
+}
+
+.service-intro-card {
+    background: rgba(17, 34, 64, 0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(100, 255, 218, 0.08);
+    border-radius: 20px;
+    padding: 3rem;
+    margin-bottom: 4rem;
+    box-shadow: var(--shadow);
+}
+
+.service-intro-card h2 {
+    font-size: 2.2rem;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.service-intro-card p {
+    font-size: 1.15rem;
+    color: var(--light);
+    line-height: 1.8;
+}
+
+.features-subgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.feature-subcard {
+    background: rgba(2, 12, 27, 0.6);
+    border: 1px solid rgba(100, 255, 218, 0.05);
+    border-radius: 12px;
+    padding: 2.5rem;
+    transition: var(--transition);
+}
+
+.feature-subcard:hover {
+    transform: translateY(-5px);
+    background: rgba(17, 34, 64, 0.6);
+    border-color: var(--primary);
+}
+
+.feature-subcard h3 {
+    color: var(--white);
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.feature-subcard p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.tech-spec-box {
+    margin-top: 4rem;
+    padding: 3rem;
+    background: rgba(2, 12, 27, 0.8);
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    border-radius: 16px;
+}
+
+.tech-spec-box h3 {
+    color: var(--primary);
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.tech-spec-box p {
+    color: var(--light);
+    margin-bottom: 1.5rem;
+}
+
+.tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.tech-tag {
+    background: rgba(0, 212, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: var(--primary);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.cta-box-sub {
+    margin-top: 4rem;
+    text-align: center;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, rgba(2, 12, 27, 0.8) 100%);
+    border: 1px solid rgba(100, 255, 218, 0.1);
+    border-radius: 16px;
+    padding: 4rem 2rem;
+}
+
+.cta-box-sub h3 {
+    font-size: 2rem;
+    color: var(--white);
+    margin-bottom: 1rem;
+}
+
+.cta-box-sub p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 992px) {
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        padding: 60px 0;
+    }
+    .service-intro-card, .tech-spec-box {
+        padding: 2rem;
+    }
 }

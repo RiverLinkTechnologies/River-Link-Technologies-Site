@@ -1,6 +1,6 @@
 # Ignore old stylesheets to keep portfolio clean
 public/styles-v*.css
-!public/styles-v20.css
+!public/styles-v21.css
 
 # System files & OS noise
 .DS_Store
